@@ -497,6 +497,7 @@
       <li id="nav-procedimentos"><a onclick="switchTab('procedimentos')"><i class="fa-solid fa-file-waveform"></i> Procedimentos</a></li>
       <li id="nav-unidades"><a onclick="switchTab('unidades')"><i class="fa-solid fa-user-doctor"></i> Agendas Médicas</a></li>
       <li id="nav-relatorios"><a onclick="switchTab('relatorios')"><i class="fa-solid fa-shield-virus"></i> Biossegurança & Rel.</a></li>
+      <li id="nav-pendencias"><a onclick="switchTab('pendencias')"><i class="fa-solid fa-triangle-exclamation"></i> Pendências</a></li>
       <li><a onclick="exportarExcel()"><i class="fa-solid fa-file-excel"></i> Exportar Excel</a></li>
       <li><a onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</a></li>
     </ul>
@@ -550,7 +551,6 @@
         <datalist id="unidadesDatalist"></datalist>
       </div>
 
-      <!-- NOVO FILTRO POR DIA -->
       <div class="filter-group" style="min-width: 130px;">
         <label>Filtrar por Dia</label>
         <select id="filterDia" onchange="applyFilters()">
@@ -620,11 +620,11 @@
           </div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-icon-wrap icon-danger"><i class="fa-solid fa-shield-virus"></i></div>
+          <div class="kpi-icon-wrap icon-danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
           <div class="kpi-content">
-            <span class="kpi-title">Biossegurança</span>
-            <div class="kpi-value-row"><span class="kpi-value" id="kpiInicioBioTotal">0</span></div>
-            <span class="kpi-sub" id="kpiInicioBioSub">0 Látex | 0 HPV</span>
+            <span class="kpi-title">Farol de Insumos</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiInicioFarolInsumos">0</span></div>
+            <span class="kpi-sub">pendências ativas</span>
           </div>
         </div>
       </section>
@@ -686,9 +686,9 @@
         <div class="kpi-card">
           <div class="kpi-icon-wrap icon-amber"><i class="fa-solid fa-calendar-check"></i></div>
           <div class="kpi-content">
-            <span class="kpi-title">Dias Preenchidos</span>
-            <div class="kpi-value-row"><span class="kpi-value" id="kpiProcDias">0</span></div>
-            <span class="kpi-sub">dias mapeados no período</span>
+            <span class="kpi-title">Dias Sem Procedimento</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiProcSemProc">0</span></div>
+            <span class="kpi-sub">dias sinalizados sem atendimento</span>
           </div>
         </div>
       </section>
@@ -842,11 +842,11 @@
           </div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-icon-wrap icon-green"><i class="fa-solid fa-check"></i></div>
+          <div class="kpi-icon-wrap icon-danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
           <div class="kpi-content">
-            <span class="kpi-title">Conferência</span>
-            <div class="kpi-value-row"><span class="kpi-value" id="kpiRelConfAgenda">0%</span></div>
-            <span class="kpi-sub">taxa de conferência</span>
+            <span class="kpi-title">Farol Insumos</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiRelFarol">0</span></div>
+            <span class="kpi-sub">pendências ativas</span>
           </div>
         </div>
       </section>
@@ -873,6 +873,31 @@
         </div>
       </section>
 
+      <section class="grid-relat-row2" style="margin-bottom: 22px;">
+        <div class="chart-card">
+          <div class="chart-header"><i class="fa-solid fa-hand-dots" style="color:var(--status-warning)"></i> Relação Nominal de Pacientes Alérgicos a Látex</div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr><th>Data</th><th>Unidade</th><th>Nome do Paciente</th><th>Nascimento</th><th>Horário</th><th>Observação</th></tr>
+              </thead>
+              <tbody id="tableLatexPatientsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><i class="fa-solid fa-virus" style="color:var(--status-purple)"></i> Relação Nominal de Pacientes com HPV</div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr><th>Data</th><th>Unidade</th><th>Nome / Beneficiária</th><th>Último Horário?</th><th>Observação</th></tr>
+              </thead>
+              <tbody id="tableHpvPatientsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section class="grid-relat-row2">
         <div class="chart-card">
           <div class="chart-header">Painel de Auditoria de Pacientes com HPV & Alergia a Látex</div>
@@ -890,6 +915,64 @@
         <div class="chart-card">
           <div class="chart-header">Protocolos de Segurança Clínica</div>
           <div class="insights-list" id="relInsightsList"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABA 5: PENDÊNCIAS & INSUMOS (FAROL DETALHADO) -->
+    <div id="tab-pendencias" class="tab-pane">
+      <section class="kpi-grid-4">
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap icon-danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Total de Pendências</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiPendTotal">0</span></div>
+            <span class="kpi-sub">registros com falta de insumos</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap icon-amber"><i class="fa-solid fa-hospital"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Unidades Afetadas</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiPendUnidades">0</span></div>
+            <span class="kpi-sub">clínicas com pendência</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap icon-purple"><i class="fa-solid fa-file-medical"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Formulários com Alerta</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiPendForms">0</span></div>
+            <span class="kpi-sub">áreas de atendimento</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap icon-blue"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Taxa de Suprimento</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiPendTaxa">100%</span></div>
+            <span class="kpi-sub">conformidade de insumos</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="chart-card" style="margin-bottom: 22px;">
+        <div class="chart-header"><i class="fa-solid fa-lightbulb" style="color:var(--status-danger)"></i> Farol de Insumos — Detalhamento Completo de Pendências</div>
+        <div class="table-container" style="max-height: 420px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Unidade</th>
+                <th>UF</th>
+                <th>Formulário / Setor</th>
+                <th>Responsável pelo Registro</th>
+                <th>Status do Insumo</th>
+                <th>Especificação / Detalhe da Falta</th>
+              </tr>
+            </thead>
+            <tbody id="tablePendenciasBody"></tbody>
+          </table>
         </div>
       </section>
     </div>
@@ -947,7 +1030,6 @@
 
       document.getElementById("biGate").style.display = "none";
       document.body.classList.remove("locked");
-      // Define o filtro como "Todos" por padrão ao logar por unidade para evitar restrições indevidas de UF
       document.getElementById("filterUf").value = "Todos";
 
       initDashboard();
@@ -1048,7 +1130,6 @@
       datalistUnit.innerHTML = '<option value="Todas">Todas as Unidades</option>';
       units.forEach(function(u) { datalistUnit.innerHTML += '<option value="' + u + '">'; });
 
-      // Popular filtro por dia ordenado
       var selDia = document.getElementById("filterDia");
       var curDia = selDia.value;
       selDia.innerHTML = '<option value="Todos">Todos os Dias</option>';
@@ -1067,7 +1148,7 @@
       var curEsp = selEsp.value;
       selEsp.innerHTML = '<option value="Todas">Todas as Especialidades</option>';
       especialidades.forEach(function(esp) { selEsp.innerHTML += '<option value="' + esp + '">' + esp + '</option>'; });
-      selEsp.value = curEsp || "Todas";
+      selEsp.value = curEsp || "Todos";
     }
 
     function onUnitSelectChange() {
@@ -1104,7 +1185,8 @@
         inicio: ["Bate-Mapa", "Visão Geral Executiva e Indicadores"],
         procedimentos: ["Bate-Mapa", "Painel de Procedimentos — Visão Ambulatorial"],
         unidades: ["Bate-Mapa", "Gestão de Escalas Médicas e Conferência"],
-        relatorios: ["Bate-Mapa", "Biossegurança (Látex & HPV) e Auditoria"]
+        relatorios: ["Bate-Mapa", "Biossegurança (Látex & HPV) e Auditoria"],
+        pendencias: ["Bate-Mapa", "Farol de Insumos & Pendências Operacionais"]
       };
 
       document.getElementById("tabMainTitle").textContent = titles[tabId][0];
@@ -1134,7 +1216,6 @@
         var clinicName = r.clinic || d.clinica || "";
         var clinicLower = clinicName.toLowerCase();
 
-        // Filtro de UF flexível (se UF estiver preenchido e for diferente, mas ignorando se estiver configurado como Todos)
         if (selUf !== "Todos") {
           var recordUf = (r.uf || d.uf || "").toUpperCase();
           if (recordUf && recordUf !== selUf.toUpperCase()) return false;
@@ -1174,12 +1255,18 @@
       var allAgendas = [];
       var clinicFormMatrix = {};
       var dailyTotals = {};
+      var farolInsumosCount = 0;
+      var semProcedimentoCount = 0;
+      var pendenciasRows = [];
+      var latexPatientsList = [];
+      var hpvPatientsList = [];
 
       records.forEach(function(r) {
         var d = r.data || {};
         if (typeof d === "string") { try { d = JSON.parse(d); } catch(e){ d = {}; } }
 
         var clinic = r.clinic || d.clinica || "Não Informada";
+        var uf = r.uf || d.uf || "—";
         var form = r.form_type || d.form_type || "pequenos";
         var formLabel = form === "pequenos" ? "Pequenos Procedimentos" : (form === "infiltracao" ? "Infiltração e Punção" : "DIU / Implanon");
         
@@ -1188,64 +1275,85 @@
           date = date.split("-").reverse().join("/");
         }
 
+        var responsavel = r.responsible || d.responsavel || "—";
+        var insumosDisp = d.insumos || d.infInsumos || d.diuInsumos || "Sim";
+        
+        if (insumosDisp === "Não") {
+          farolInsumosCount++;
+          pendenciasRows.push({
+            date: date,
+            clinic: clinic,
+            uf: uf,
+            formLabel: formLabel,
+            responsible: responsavel,
+            obs: d.especificar || d.infObservacao || d.diuObservacao || "Falta de insumos identificada na unidade."
+          });
+        }
+
+        if (d.semProcedimento === "Sim") {
+          semProcedimentoCount++;
+        }
+
         if (!clinicFormMatrix[clinic]) {
           clinicFormMatrix[clinic] = { pequenos: 0, infiltracao: 0, diu: 0, total: 0 };
         }
 
         var recTotal = 0;
 
-        if (form === "pequenos") {
-          PROCEDIMENTOS_SMALL.forEach(function(name, i) {
-            var q = Number((d.proc && (d.proc[i] || d.proc[String(i)])) || 0);
-            if (q > 0) {
-              items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: name, qtd: q });
-              clinicFormMatrix[clinic].pequenos += q;
-              clinicFormMatrix[clinic].total += q;
-              recTotal += q;
+        if (d.semProcedimento !== "Sim") {
+          if (form === "pequenos") {
+            PROCEDIMENTOS_SMALL.forEach(function(name, i) {
+              var q = Number((d.proc && (d.proc[i] || d.proc[String(i)])) || 0);
+              if (q > 0) {
+                items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: name, qtd: q });
+                clinicFormMatrix[clinic].pequenos += q;
+                clinicFormMatrix[clinic].total += q;
+                recTotal += q;
+              }
+            });
+            if (Number(d.outros) > 0) {
+              var qo = Number(d.outros);
+              items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: "Outros", qtd: qo });
+              clinicFormMatrix[clinic].pequenos += qo;
+              clinicFormMatrix[clinic].total += qo;
+              recTotal += qo;
             }
-          });
-          if (Number(d.outros) > 0) {
-            var qo = Number(d.outros);
-            items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: "Outros", qtd: qo });
-            clinicFormMatrix[clinic].pequenos += qo;
-            clinicFormMatrix[clinic].total += qo;
-            recTotal += qo;
           }
-        }
 
-        if (form === "infiltracao") {
-          var inf = Number(d.infInfiltracao || r.infInfiltracao || 0);
-          var punc = Number(d.infPuncao || r.infPuncao || 0);
-          if (inf > 0) {
-            items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: "Infiltração articular", qtd: inf });
-            clinicFormMatrix[clinic].infiltracao += inf;
-            clinicFormMatrix[clinic].total += inf;
-            recTotal += inf;
-          }
-          if (punc > 0) {
-            items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: "Punção venosa", qtd: punc });
-            clinicFormMatrix[clinic].infiltracao += punc;
-            clinicFormMatrix[clinic].total += punc;
-            recTotal += punc;
-          }
-        }
-
-        if (form === "diu") {
-          PROCEDIMENTOS_DIU.forEach(function(name, i) {
-            var q = Number((d.proc && (d.proc[i] || d.proc[String(i)])) || 0);
-            if (q > 0) {
-              items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: name, qtd: q });
-              clinicFormMatrix[clinic].diu += q;
-              clinicFormMatrix[clinic].total += q;
-              recTotal += q;
+          if (form === "infiltracao") {
+            var inf = Number(d.infInfiltracao || r.infInfiltracao || 0);
+            var punc = Number(d.infPuncao || r.infPuncao || 0);
+            if (inf > 0) {
+              items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: "Infiltração articular", qtd: inf });
+              clinicFormMatrix[clinic].infiltracao += inf;
+              clinicFormMatrix[clinic].total += inf;
+              recTotal += inf;
             }
-          });
-          if (Number(d.diuOutros) > 0) {
-            var qdo = Number(d.diuOutros);
-            items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: "Outros", qtd: qdo });
-            clinicFormMatrix[clinic].diu += qdo;
-            clinicFormMatrix[clinic].total += qdo;
-            recTotal += qdo;
+            if (punc > 0) {
+              items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: "Punção venosa", qtd: punc });
+              clinicFormMatrix[clinic].infiltracao += punc;
+              clinicFormMatrix[clinic].total += punc;
+              recTotal += punc;
+            }
+          }
+
+          if (form === "diu") {
+            PROCEDIMENTOS_DIU.forEach(function(name, i) {
+              var q = Number((d.proc && (d.proc[i] || d.proc[String(i)])) || 0);
+              if (q > 0) {
+                items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: name, qtd: q });
+                clinicFormMatrix[clinic].diu += q;
+                clinicFormMatrix[clinic].total += q;
+                recTotal += q;
+              }
+            });
+            if (Number(d.diuOutros) > 0) {
+              var qdo = Number(d.diuOutros);
+              items.push({ clinic: clinic, form: form, formLabel: formLabel, date: date, procName: "Outros", qtd: qdo });
+              clinicFormMatrix[clinic].diu += qdo;
+              clinicFormMatrix[clinic].total += qdo;
+              recTotal += qdo;
+            }
           }
         }
 
@@ -1253,14 +1361,32 @@
 
         (d.patients || []).forEach(function(p) {
           totalPacientes++;
-          if (p.latex === "Sim") latexCount++;
+          if (p.latex === "Sim") {
+            latexCount++;
+            latexPatientsList.push({
+              date: date,
+              clinic: clinic,
+              nome: p.nome || "Não informado",
+              nascimento: p.nascimento || "—",
+              hora: p.hora || "—",
+              obs: p.obs || "—"
+            });
+          }
         });
 
         var hpvP = d.hpvPatients || [];
         if (d.hpvAgendado === "Sim" || d.diuHPV === "Sim") {
           hpvCount += Math.max(1, hpvP.length);
           hpvP.forEach(function(hp) {
-            if (hp.ultimo === "Sim" || d.hpvUltimo === "Sim" || d.diuUltimo === "Sim") hpvUltimoCount++;
+            var isUltimo = hp.ultimo === "Sim" || d.hpvUltimo === "Sim" || d.diuUltimo === "Sim";
+            if (isUltimo) hpvUltimoCount++;
+            hpvPatientsList.push({
+              date: date,
+              clinic: clinic,
+              nome: hp.nome || "Não informado",
+              ultimo: isUltimo ? "Sim (OK)" : "Não (Remanejar)",
+              obs: hp.obs || "—"
+            });
           });
         }
 
@@ -1292,7 +1418,12 @@
         totalPacientes: totalPacientes,
         allAgendas: allAgendas,
         clinicFormMatrix: clinicFormMatrix,
-        dailyTotals: dailyTotals
+        dailyTotals: dailyTotals,
+        farolInsumosCount: farolInsumosCount,
+        semProcedimentoCount: semProcedimentoCount,
+        pendenciasRows: pendenciasRows,
+        latexPatientsList: latexPatientsList,
+        hpvPatientsList: hpvPatientsList
       };
     }
 
@@ -1313,6 +1444,7 @@
       if (currentTab === "procedimentos") renderTabProcedimentos(records, parsed);
       if (currentTab === "unidades") renderTabAgendas(records, parsed);
       if (currentTab === "relatorios") renderTabRelatorios(records, parsed);
+      if (currentTab === "pendencias") renderTabPendencias(records, parsed);
     }
 
     function renderTabInicio(records, parsed) {
@@ -1320,14 +1452,12 @@
       var totalAgendas = parsed.allAgendas.length;
       var confSim = parsed.allAgendas.filter(function(a) { return a.confAgenda === "Sim"; }).length;
       var taxaConf = totalAgendas > 0 ? Math.round((confSim / totalAgendas) * 100) : 0;
-      var totalBio = parsed.latexCount + parsed.hpvCount;
 
       document.getElementById("kpiInicioProc").textContent = totalProc.toLocaleString("pt-BR");
       document.getElementById("kpiInicioMedicos").textContent = totalAgendas;
       document.getElementById("kpiInicioTaxaConf").textContent = taxaConf + "%";
       document.getElementById("kpiInicioTaxaConfSub").textContent = confSim + " de " + totalAgendas + " conferidas";
-      document.getElementById("kpiInicioBioTotal").textContent = totalBio;
-      document.getElementById("kpiInicioBioSub").textContent = parsed.latexCount + " Látex | " + parsed.hpvCount + " HPV";
+      document.getElementById("kpiInicioFarolInsumos").textContent = parsed.farolInsumosCount;
 
       var formCounts = { "Pequenos Procedimentos": 0, "Infiltração e Punção": 0, "DIU / Implanon": 0 };
       parsed.items.forEach(function(it) {
@@ -1381,9 +1511,9 @@
       });
 
       document.getElementById("insightsInicio").innerHTML =
-        '<div class="insight-item"><div class="insight-icon icon-green"><i class="fa-solid fa-check"></i></div><div>Índice de conformidade da conferência de agenda médica em <strong>' + taxaConf + '%</strong>.</div></div>' +
-        '<div class="insight-item"><div class="insight-icon icon-blue"><i class="fa-solid fa-user-doctor"></i></div><div>Total de <strong>' + totalAgendas + ' escalas cirúrgicas/ambulatoriais</strong> ativas no período.</div></div>' +
-        '<div class="insight-item"><div class="insight-icon icon-danger"><i class="fa-solid fa-shield-virus"></i></div><div>Casos de <strong>HPV (' + parsed.hpvCount + ')</strong> e <strong>Látex (' + parsed.latexCount + ')</strong> demandam observação de 1º e último horários.</div></div>';
+        '<div class="insight-item"><div class="insight-icon icon-green"><i class="fa-solid fa-check"></i></div><div>Conformidade de conferência de agenda em <strong>' + taxaConf + '%</strong>.</div></div>' +
+        '<div class="insight-item"><div class="insight-icon icon-danger"><i class="fa-solid fa-triangle-exclamation"></i></div><div>Farol de insumos aponta <strong>' + parsed.farolInsumosCount + ' alerta(s) de falta de insumos</strong>.</div></div>' +
+        '<div class="insight-item"><div class="insight-icon icon-blue"><i class="fa-solid fa-calendar-xmark"></i></div><div>Total de <strong>' + parsed.semProcedimentoCount + ' dias sinalizados sem procedimento</strong> no período.</div></div>';
     }
 
     function renderTabProcedimentos(records, parsed) {
@@ -1395,7 +1525,7 @@
       document.getElementById("kpiProcTotal").textContent = totalProc.toLocaleString("pt-BR");
       document.getElementById("kpiProcUnidades").textContent = distinctUnits;
       document.getElementById("kpiProcMedia").textContent = mediaDiaria;
-      document.getElementById("kpiProcDias").textContent = distinctDays;
+      document.getElementById("kpiProcSemProc").textContent = parsed.semProcedimentoCount;
 
       var formCounts = { "Pequenos Procedimentos": 0, "Infiltração e Punção": 0, "DIU / Implanon": 0 };
       parsed.items.forEach(function(it) {
@@ -1456,8 +1586,7 @@
       document.getElementById("totMatGeral").textContent = totGeral;
 
       document.getElementById("procInsightsList").innerHTML =
-        '<div class="insight-item"><div class="insight-icon icon-blue"><i class="fa-solid fa-chart-line"></i></div><div>Pequenos Procedimentos concentram o maior contingente cirúrgico ambulatorial.</div></div>' +
-        '<div class="insight-item"><div class="insight-icon icon-green"><i class="fa-solid fa-hospital"></i></div><div>Filtro por dia ativo para acompanhamento detalhado da produção diária por unidade.</div></div>';
+        '<div class="insight-item"><div class="insight-icon icon-blue"><i class="fa-solid fa-chart-line"></i></div><div>Dias sem procedimento foram devidamente filtrados das médias executivas.</div></div>';
     }
 
     function renderTabAgendas(records, parsed) {
@@ -1521,8 +1650,7 @@
       }
 
       document.getElementById("medInsightsList").innerHTML =
-        '<div class="insight-item"><div class="insight-icon icon-green"><i class="fa-solid fa-check"></i></div><div><strong>' + confSim + ' agendas conferidas</strong> com antecedência mínima de 24 horas úteis.</div></div>' +
-        '<div class="insight-item"><div class="insight-icon icon-amber"><i class="fa-solid fa-clock"></i></div><div><strong>' + confNao + ' agendas com pendência</strong> de validação de insumos e instrumentais cirúrgicos.</div></div>';
+        '<div class="insight-item"><div class="insight-icon icon-green"><i class="fa-solid fa-check"></i></div><div><strong>' + confSim + ' agendas conferidas</strong> com antecedência exigida.</div></div>';
     }
 
     function renderTabRelatorios(records, parsed) {
@@ -1537,7 +1665,7 @@
       document.getElementById("kpiRelLatexSub").textContent = parsed.totalPacientes > 0 ? ((parsed.latexCount / parsed.totalPacientes) * 100).toFixed(1) + "% dos pacientes" : "0%";
       document.getElementById("kpiRelHpv").textContent = parsed.hpvCount;
       document.getElementById("kpiRelHpvSub").textContent = parsed.hpvUltimoCount + " no último horário";
-      document.getElementById("kpiRelConfAgenda").textContent = taxaConf + "%";
+      document.getElementById("kpiRelFarol").textContent = parsed.farolInsumosCount;
 
       var tbodyClin = document.getElementById("tableRelClinicaBody");
       tbodyClin.innerHTML = "";
@@ -1563,6 +1691,26 @@
         },
         options: { responsive: true, maintainAspectRatio: false, cutout: "70%", plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11, family: 'Plus Jakarta Sans' } } } } }
       });
+
+      var tbodyLatex = document.getElementById("tableLatexPatientsBody");
+      tbodyLatex.innerHTML = "";
+      if (!parsed.latexPatientsList.length) {
+        tbodyLatex.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:12px;">Nenhum paciente alérgico a látex registado.</td></tr>';
+      } else {
+        parsed.latexPatientsList.forEach(function(p) {
+          tbodyLatex.innerHTML += '<tr><td>' + p.date + '</td><td><strong>' + p.clinic + '</strong></td><td>' + p.nome + '</td><td>' + p.nascimento + '</td><td>' + p.hora + '</td><td>' + p.obs + '</td></tr>';
+        });
+      }
+
+      var tbodyHpv = document.getElementById("tableHpvPatientsBody");
+      tbodyHpv.innerHTML = "";
+      if (!parsed.hpvPatientsList.length) {
+        tbodyHpv.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:12px;">Nenhum paciente com HPV registado.</td></tr>';
+      } else {
+        parsed.hpvPatientsList.forEach(function(hp) {
+          tbodyHpv.innerHTML += '<tr><td>' + hp.date + '</td><td><strong>' + hp.clinic + '</strong></td><td>' + hp.nome + '</td><td>' + hp.ultimo + '</td><td>' + hp.obs + '</td></tr>';
+        });
+      }
 
       var tbodyBio = document.getElementById("tableRelBioBody");
       tbodyBio.innerHTML = "";
@@ -1591,7 +1739,7 @@
       });
 
       if (!bioRows.length) {
-        tbodyBio.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:14px;">Nenhuma ocorrência crítica de biossegurança (Látex ou HPV) identificada no filtro.</td></tr>';
+        tbodyBio.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:14px;">Nenhuma ocorrência crítica de biossegurança identificada.</td></tr>';
       } else {
         bioRows.slice(0, 20).forEach(function(b) {
           tbodyBio.innerHTML += '<tr><td>' + b.date + '</td><td><strong>' + b.clinic + '</strong></td><td>' + b.formLabel + '</td><td>' + b.latexText + '</td><td>' + b.hpvText + '</td></tr>';
@@ -1599,8 +1747,41 @@
       }
 
       document.getElementById("relInsightsList").innerHTML =
-        '<div class="insight-item"><div class="insight-icon icon-amber"><i class="fa-solid fa-hand-dots"></i></div><div><strong>Látex:</strong> Obrigatoriamente posicionar no 1º horário da sala para evitar dispersão de alérgenos.</div></div>' +
-        '<div class="insight-item"><div class="insight-icon icon-danger"><i class="fa-solid fa-virus"></i></div><div><strong>HPV:</strong> Procedimentos de cauterização exigem agendamento no último horário para desinfecção terminal.</div></div>';
+        '<div class="insight-item"><div class="insight-icon icon-amber"><i class="fa-solid fa-hand-dots"></i></div><div><strong>Látex:</strong> Relação nominal disponível para alocação prioritária no 1º horário.</div></div>' +
+        '<div class="insight-item"><div class="insight-icon icon-danger"><i class="fa-solid fa-virus"></i></div><div><strong>HPV:</strong> Acompanhamento nominal para validação do último horário cirúrgico.</div></div>';
+    }
+
+    function renderTabPendencias(records, parsed) {
+      var totalPend = parsed.pendenciasRows.length;
+      var unidadesAfetadas = new Set(parsed.pendenciasRows.map(function(p) { return p.clinic; })).size;
+      var formsAfetados = new Set(parsed.pendenciasRows.map(function(p) { return p.formLabel; })).size;
+      var totalRegistros = records.length;
+      var taxaSuprimento = totalRegistros > 0 ? Math.max(0, Math.round(((totalRegistros - totalPend) / totalRegistros) * 100)) : 100;
+
+      document.getElementById("kpiPendTotal").textContent = totalPend;
+      document.getElementById("kpiPendUnidades").textContent = unidadesAfetadas;
+      document.getElementById("kpiPendForms").textContent = formsAfetados;
+      document.getElementById("kpiPendTaxa").textContent = taxaSuprimento + "%";
+
+      var tbody = document.getElementById("tablePendenciasBody");
+      tbody.innerHTML = "";
+
+      if (!parsed.pendenciasRows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#059669;padding:20px;font-weight:700;"><i class="fa-solid fa-circle-check" style="margin-right:6px;"></i> Nenhuma pendência ou falta de insumos registrada com os filtros atuais!</td></tr>';
+      } else {
+        parsed.pendenciasRows.forEach(function(p) {
+          tbody.innerHTML +=
+            '<tr>' +
+              '<td>' + p.date + '</td>' +
+              '<td><strong>' + p.clinic + '</strong></td>' +
+              '<td>' + p.uf + '</td>' +
+              '<td>' + p.formLabel + '</td>' +
+              '<td>' + p.responsible + '</td>' +
+              '<td><span class="badge badge-danger">Falta de Insumos</span></td>' +
+              '<td>' + p.obs + '</td>' +
+            '</tr>';
+        });
+      }
     }
 
     function exportarExcel() {
@@ -1617,9 +1798,15 @@
         rowsAgendas.push([a.date, a.clinic, a.medico, a.especialidade, a.horaInicio, a.horaFim, a.confAgenda]);
       });
 
+      var rowsPendencias = [["Data", "Unidade", "UF", "Formulário", "Responsável", "Status", "Observação"]];
+      parsed.pendenciasRows.forEach(function(p) {
+        rowsPendencias.push([p.date, p.clinic, p.uf, p.formLabel, p.responsible, "Falta de Insumos", p.obs]);
+      });
+
       var wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rowsProc), "Procedimentos_Consolidados");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rowsAgendas), "Agendas_Medicas");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rowsPendencias), "Farol_Pendencias");
       XLSX.writeFile(wb, "BI_Bate_Mapa_Executive_2026.xlsx");
     }
 
