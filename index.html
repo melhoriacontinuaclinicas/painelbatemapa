@@ -516,6 +516,7 @@
       <li id="nav-unidades"><a onclick="switchTab('unidades')"><i class="fa-solid fa-user-doctor"></i> Agendas Médicas</a></li>
       <li id="nav-relatorios"><a onclick="switchTab('relatorios')"><i class="fa-solid fa-shield-virus"></i> Biossegurança & Rel.</a></li>
       <li id="nav-pendencias"><a onclick="switchTab('pendencias')"><i class="fa-solid fa-triangle-exclamation"></i> Pendências</a></li>
+      <li id="nav-arquivo2026"><a onclick="switchTab('arquivo2026')"><i class="fa-solid fa-box-archive"></i> Arquivo 2026</a></li>
       <li><a onclick="exportarExcel()"><i class="fa-solid fa-file-excel"></i> Exportar Excel</a></li>
       <li><a onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</a></li>
     </ul>
@@ -536,13 +537,41 @@
       <div class="header-right">
         <div class="date-badge">
           <i class="fa-regular fa-calendar-check" style="color:var(--brand-blue)"></i>
-          <span>Período Nacional: Set/2026 a Dez/2026</span>
+          <span id="periodBadgeText">Período 2027: Jan/2027 a Dez/2027</span>
         </div>
         <button class="btn-sync" onclick="syncData(true)"><i class="fa-solid fa-rotate"></i> Atualizar Dados</button>
       </div>
     </header>
 
     <section class="filter-bar">
+      <div class="filter-group" style="max-width: 100px;">
+        <label>Ano</label>
+        <select id="filterAno" onchange="onYearFilterChange()">
+          <option value="2027" selected>2027</option>
+          <option value="2026">2026</option>
+          <option value="Todos">Todos</option>
+        </select>
+      </div>
+
+      <div class="filter-group" style="max-width: 125px;">
+        <label>Mês</label>
+        <select id="filterMes" onchange="applyFilters()">
+          <option value="Todos">Todos os Meses</option>
+          <option value="Janeiro">Janeiro</option>
+          <option value="Fevereiro">Fevereiro</option>
+          <option value="Março">Março</option>
+          <option value="Abril">Abril</option>
+          <option value="Maio">Maio</option>
+          <option value="Junho">Junho</option>
+          <option value="Julho">Julho</option>
+          <option value="Agosto">Agosto</option>
+          <option value="Setembro">Setembro</option>
+          <option value="Outubro">Outubro</option>
+          <option value="Novembro">Novembro</option>
+          <option value="Dezembro">Dezembro</option>
+        </select>
+      </div>
+
       <div class="filter-group" style="max-width: 100px;">
         <label>UF</label>
         <select id="filterUf" onchange="applyFilters()">
@@ -1013,10 +1042,102 @@
       </section>
     </div>
 
+    <!-- ABA 6: ARQUIVO 2026 (HISTÓRICO) -->
+    <div id="tab-arquivo2026" class="tab-pane">
+      <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-left:4px solid #475569;border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-weight:800;font-size:14px;color:#0f172a;"><i class="fa-solid fa-box-archive" style="color:#475569;margin-right:8px;"></i>Arquivo Histórico Consolidado — Ano 2026</div>
+          <div style="font-size:12px;color:#475569;margin-top:3px;">Dados encerrados de Setembro a Dezembro de 2026 preservados integralmente para consulta e auditoria.</div>
+        </div>
+        <button class="btn-sync" onclick="exportarExcelArquivo2026()" style="color:#0f172a;"><i class="fa-solid fa-file-excel" style="color:#059669;"></i> Exportar Arquivo 2026</button>
+      </div>
+
+      <section class="kpi-grid-4">
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap icon-blue"><i class="fa-solid fa-stethoscope"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Procedimentos 2026</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiArchProc">0</span></div>
+            <span class="kpi-sub" id="kpiArchRegSub">0 registros arquivados</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap icon-navy"><i class="fa-solid fa-user-doctor"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Escalas Médicas 2026</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiArchMedicos">0</span></div>
+            <span class="kpi-sub">agendas mapeadas em 2026</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap icon-green"><i class="fa-solid fa-clipboard-check"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Conferência 2026</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiArchTaxaConf">0%</span></div>
+            <span class="kpi-sub" id="kpiArchTaxaConfSub">0 de 0 conferidas</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap icon-danger"><i class="fa-solid fa-shield-virus"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-title">Alertas 2026</span>
+            <div class="kpi-value-row"><span class="kpi-value" id="kpiArchAlertas">0</span></div>
+            <span class="kpi-sub" id="kpiArchAlertasSub">insumos, látex e isolamento</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-3">
+        <div class="chart-card">
+          <div class="chart-header">2026 — Procedimentos por Linha de Cuidado</div>
+          <div class="chart-wrapper"><canvas id="chartArch2026Donut"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">2026 — Top 10 Unidades por Volume</div>
+          <div class="chart-wrapper"><canvas id="chartArch2026Unidades"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">2026 — Evolução Mensal (Set–Dez)</div>
+          <div class="chart-wrapper"><canvas id="chartArch2026Meses"></canvas></div>
+        </div>
+      </section>
+
+      <section class="grid-bottom-proc">
+        <div class="chart-card">
+          <div class="chart-header">2026 — Consolidado por Unidade e Categoria</div>
+          <div class="table-container" style="max-height: 300px;">
+            <table class="data-table">
+              <thead>
+                <tr><th>Unidade</th><th>Pequenos</th><th>Infiltração</th><th>DIU</th><th>Total</th></tr>
+              </thead>
+              <tbody id="tableArch2026UnidadeBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td>Total Arquivo 2026</td>
+                  <td id="totArchPeq">0</td><td id="totArchInf">0</td><td id="totArchDiu">0</td><td id="totArchGeral">0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">2026 — Registros Arquivados (Últimos 50)</div>
+          <div class="table-container" style="max-height: 300px;">
+            <table class="data-table">
+              <thead>
+                <tr><th>Mês</th><th>Data</th><th>Unidade</th><th>UF</th><th>Formulário</th><th>Insumos</th></tr>
+              </thead>
+              <tbody id="tableArch2026RegistrosBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <footer class="bottom-bar">
       <div style="font-weight:700; color:var(--text-main);">
         <i class="fa-solid fa-hospital" style="color:var(--brand-blue); margin-right:6px;"></i>
-        Bate-Mapa Governança Clínica 2026
+        Bate-Mapa Governança Clínica 2027
       </div>
       <div style="color:var(--text-muted); font-size:11.5px;">
         Gestão baseada em dados, segurança do paciente e conformidade sanitária.
@@ -1035,15 +1156,56 @@
       if (!u || !p) return false;
       var p1 = [98,97,116,101,109,97,112,97].map(function(c){ return String.fromCharCode(c); }).join("");
       var p2 = [99,108,105,110,105,99,97,115].map(function(c){ return String.fromCharCode(c); }).join("");
-      var yr = String(2026);
       var ex = String.fromCharCode(33);
-      return p === (p1 + u + yr + ex) || p === (p1 + u + yr) || p === (p2 + u + yr) || p === (p2 + u + yr + ex);
+      var yrs = [String(2026), String(2027)];
+      for (var i = 0; i < yrs.length; i++) {
+        var yr = yrs[i];
+        if (p === (p1 + u + yr + ex) || p === (p1 + u + yr) || p === (p2 + u + yr) || p === (p2 + u + yr + ex)) return true;
+      }
+      return false;
     }
 
     function validarSenhaMaster(senha) {
-      var p = String(senha || "").trim();
-      var m = [66,97,116,101,77,97,112,97].map(function(c){ return String.fromCharCode(c); }).join("") + String(2026) + String.fromCharCode(33);
-      return p === m || p.toLowerCase() === m.toLowerCase();
+      var p = String(senha || "").trim().toLowerCase();
+      var base = [98,97,116,101,109,97,112,97].map(function(c){ return String.fromCharCode(c); }).join("");
+      var ex = String.fromCharCode(33);
+      return p === (base + String(2026) + ex) || p === (base + String(2027) + ex);
+    }
+
+    function getRecordYear(r) {
+      var d = r.data || {};
+      if (typeof d === "string") { try { d = JSON.parse(d); } catch(e){ d = {}; } }
+      var m = String(r.month || d.mes || "");
+      var dl = String(r.date_label || d.dataLabel || "");
+      var fd = String(r.fill_date || d.dataPreenchimento || "");
+      if (String(d.ano || "") === "2027" || m.indexOf("2027") !== -1 || dl.indexOf("/2027") !== -1) return "2027";
+      if (String(d.ano || "") === "2026" || m.indexOf("2026") !== -1 || dl.indexOf("/2026") !== -1) return "2026";
+      if (fd.indexOf("2027-") === 0) return "2027";
+      return "2026";
+    }
+
+    function getRecordMonthClean(r) {
+      var d = r.data || {};
+      if (typeof d === "string") { try { d = JSON.parse(d); } catch(e){ d = {}; } }
+      return String(r.month || d.mes || "").replace("/2027", "").replace("/2026", "").trim();
+    }
+
+    function updatePeriodBadge() {
+      var el = document.getElementById("periodBadgeText");
+      if (!el) return;
+      if (currentTab === "arquivo2026") {
+        el.textContent = "Arquivo 2026: Set/2026 a Dez/2026";
+        return;
+      }
+      var ano = document.getElementById("filterAno") ? document.getElementById("filterAno").value : "2027";
+      if (ano === "2027") el.textContent = "Período 2027: Jan/2027 a Dez/2027";
+      else if (ano === "2026") el.textContent = "Arquivo 2026: Set/2026 a Dez/2026";
+      else el.textContent = "Período Consolidado: 2026 e 2027";
+    }
+
+    function onYearFilterChange() {
+      updatePeriodBadge();
+      applyFilters();
     }
 
     var PROCEDIMENTOS_SMALL = ["Cauterização química","Cantoplastia","Exerese","Curetagem","Infiltração","Biópsia","Desbridamento","Expansão mamária","Eletrocauterização","Drenagem de Abscesso","HPV","Crioterapia"];
@@ -1246,12 +1408,13 @@
         procedimentos: ["Bate-Mapa", "Painel de Procedimentos — Visão Ambulatorial"],
         unidades: ["Bate-Mapa", "Gestão de Escalas Médicas e Conferência"],
         relatorios: ["Bate-Mapa", "Biossegurança (Látex & Isolamento) e Auditoria"],
-        pendencias: ["Bate-Mapa", "Farol de Insumos & Pendências Operacionais"]
+        pendencias: ["Bate-Mapa", "Farol de Insumos & Pendências Operacionais"],
+        arquivo2026: ["Bate-Mapa — Arquivo 2026", "Histórico Consolidado de Setembro a Dezembro de 2026"]
       };
 
       document.getElementById("tabMainTitle").textContent = titles[tabId][0];
       document.getElementById("tabSubTitle").textContent = titles[tabId][1];
-
+      updatePeriodBadge();
       renderActiveTab();
     }
 
@@ -1259,7 +1422,9 @@
       renderActiveTab();
     }
 
-    function getFilteredRecords() {
+    function getFilteredRecords(yearOverride) {
+      var selAno = yearOverride || (document.getElementById("filterAno") ? document.getElementById("filterAno").value : "2027");
+      var selMes = document.getElementById("filterMes") ? document.getElementById("filterMes").value : "Todos";
       var selUf = document.getElementById("filterUf").value;
       var searchUnit = document.getElementById("filterUnidadeInput").value.trim().toLowerCase();
       var selUnit = document.getElementById("filterUnidadeSelect").value;
@@ -1272,6 +1437,9 @@
       return allRecords.filter(function(r) {
         var d = r.data || {};
         if (typeof d === "string") { try { d = JSON.parse(d); } catch(e){ d = {}; } }
+
+        if (selAno !== "Todos" && getRecordYear(r) !== selAno) return false;
+        if (selMes !== "Todos" && getRecordMonthClean(r).toLowerCase() !== selMes.toLowerCase()) return false;
 
         var clinicName = r.clinic || d.clinica || "";
         var clinicLower = clinicName.toLowerCase();
@@ -1497,6 +1665,13 @@
     }
 
     function renderActiveTab() {
+      if (currentTab === "arquivo2026") {
+        var archRecords = getFilteredRecords("2026");
+        var archParsed = parseRecords(archRecords);
+        renderTabArquivo2026(archRecords, archParsed);
+        return;
+      }
+
       var records = getFilteredRecords();
       var parsed = parseRecords(records);
 
@@ -1844,8 +2019,102 @@
       }
     }
 
-    function exportarExcel() {
-      var records = getFilteredRecords();
+    function renderTabArquivo2026(records, parsed) {
+      var totalProc = parsed.items.reduce(function(a, b) { return a + b.qtd; }, 0);
+      var totalAgendas = parsed.allAgendas.length;
+      var confSim = parsed.allAgendas.filter(function(a) { return a.confAgenda === "Sim"; }).length;
+      var taxaConf = totalAgendas > 0 ? Math.round((confSim / totalAgendas) * 100) : 0;
+      var totalAlertas = parsed.farolInsumosCount + parsed.latexCount + parsed.hpvCount;
+
+      document.getElementById("kpiArchProc").textContent = totalProc.toLocaleString("pt-BR");
+      document.getElementById("kpiArchRegSub").textContent = records.length + " registros arquivados";
+      document.getElementById("kpiArchMedicos").textContent = totalAgendas;
+      document.getElementById("kpiArchTaxaConf").textContent = taxaConf + "%";
+      document.getElementById("kpiArchTaxaConfSub").textContent = confSim + " de " + totalAgendas + " conferidas";
+      document.getElementById("kpiArchAlertas").textContent = totalAlertas;
+      document.getElementById("kpiArchAlertasSub").textContent = parsed.farolInsumosCount + " insumos • " + parsed.latexCount + " látex • " + parsed.hpvCount + " isol.";
+
+      var formCounts = { "Pequenos Procedimentos": 0, "Infiltração e Punção": 0, "DIU / Implanon": 0 };
+      parsed.items.forEach(function(it) {
+        if (formCounts[it.formLabel] !== undefined) formCounts[it.formLabel] += it.qtd;
+      });
+      createOrUpdateChart("chartArch2026Donut", {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(formCounts),
+          datasets: [{ data: Object.values(formCounts), backgroundColor: ["#2563eb", "#0d9488", "#7c3aed"], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "70%", plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11, family: 'Plus Jakarta Sans' } } } } }
+      });
+
+      var unitCounts = {};
+      parsed.items.forEach(function(it) { unitCounts[it.clinic] = (unitCounts[it.clinic] || 0) + it.qtd; });
+      var sortedUnits = Object.entries(unitCounts).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 10);
+      createOrUpdateChart("chartArch2026Unidades", {
+        type: "bar",
+        data: {
+          labels: sortedUnits.map(function(x) { return x[0]; }),
+          datasets: [{ data: sortedUnits.map(function(x) { return x[1]; }), backgroundColor: "#475569", borderRadius: 6 }]
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: "#f1f5f9" } }, y: { grid: { display: false } } } }
+      });
+
+      var mesOrder = ["Setembro", "Outubro", "Novembro", "Dezembro"];
+      var mesTotals = { "Setembro": 0, "Outubro": 0, "Novembro": 0, "Dezembro": 0 };
+      records.forEach(function(r) {
+        var mClean = getRecordMonthClean(r);
+        if (mesTotals[mClean] === undefined) return;
+        var pRec = parseRecords([r]);
+        mesTotals[mClean] += pRec.items.reduce(function(a, b) { return a + b.qtd; }, 0);
+      });
+      createOrUpdateChart("chartArch2026Meses", {
+        type: "bar",
+        data: {
+          labels: mesOrder,
+          datasets: [{ label: "Procedimentos", data: mesOrder.map(function(m) { return mesTotals[m]; }), backgroundColor: "#0d9488", borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: "#f1f5f9" } }, x: { grid: { display: false } } } }
+      });
+
+      var tbodyU = document.getElementById("tableArch2026UnidadeBody");
+      tbodyU.innerHTML = "";
+      var totPeq = 0, totInf = 0, totDiu = 0, totGeral = 0;
+      var entries = Object.entries(parsed.clinicFormMatrix);
+      if (!entries.length) {
+        tbodyU.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px;">Nenhum registro de 2026 encontrado com os filtros atuais.</td></tr>';
+      } else {
+        entries.sort(function(a, b) { return b[1].total - a[1].total; }).forEach(function(entry) {
+          var clinic = entry[0], val = entry[1];
+          totPeq += val.pequenos; totInf += val.infiltracao; totDiu += val.diu; totGeral += val.total;
+          tbodyU.innerHTML += '<tr><td><strong>' + clinic + '</strong></td><td>' + val.pequenos + '</td><td>' + val.infiltracao + '</td><td>' + val.diu + '</td><td><span class="badge badge-purple">' + val.total + '</span></td></tr>';
+        });
+      }
+      document.getElementById("totArchPeq").textContent = totPeq;
+      document.getElementById("totArchInf").textContent = totInf;
+      document.getElementById("totArchDiu").textContent = totDiu;
+      document.getElementById("totArchGeral").textContent = totGeral;
+
+      var tbodyR = document.getElementById("tableArch2026RegistrosBody");
+      tbodyR.innerHTML = "";
+      if (!records.length) {
+        tbodyR.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Nenhum registro arquivado de 2026.</td></tr>';
+      } else {
+        records.slice(0, 50).forEach(function(r) {
+          var d = r.data || {};
+          if (typeof d === "string") { try { d = JSON.parse(d); } catch(e){ d = {}; } }
+          var mClean = getRecordMonthClean(r) || "—";
+          var dt = r.date_label || r.fill_date || (r.day ? "Dia " + r.day : "—");
+          var clinic = r.clinic || d.clinica || "—";
+          var uf = r.uf || d.uf || "—";
+          var fLabel = r.form_type === "pequenos" ? "Pequenos" : (r.form_type === "infiltracao" ? "Infiltração" : "DIU");
+          var ins = d.insumos || d.infInsumos || d.diuInsumos || "Sim";
+          var insBadge = ins === "Não" ? '<span class="badge badge-danger">Falta</span>' : '<span class="badge badge-success">OK</span>';
+          tbodyR.innerHTML += '<tr><td>' + mClean + '</td><td>' + dt + '</td><td><strong>' + clinic + '</strong></td><td>' + uf + '</td><td>' + fLabel + '</td><td>' + insBadge + '</td></tr>';
+        });
+      }
+    }
+
+    function gerarWorkbookBI(records, filename) {
       var parsed = parseRecords(records);
 
       var rowsProc = [["Data", "Unidade", "Formulário", "Procedimento", "Quantidade"]];
@@ -1867,7 +2136,20 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rowsProc), "Procedimentos_Consolidados");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rowsAgendas), "Agendas_Medicas");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rowsPendencias), "Farol_Pendencias");
-      XLSX.writeFile(wb, "BI_Bate_Mapa_Executive_2026.xlsx");
+      XLSX.writeFile(wb, filename);
+    }
+
+    function exportarExcel() {
+      if (currentTab === "arquivo2026") {
+        exportarExcelArquivo2026();
+        return;
+      }
+      var selAno = document.getElementById("filterAno") ? document.getElementById("filterAno").value : "2027";
+      gerarWorkbookBI(getFilteredRecords(), "BI_Bate_Mapa_Executive_" + selAno + ".xlsx");
+    }
+
+    function exportarExcelArquivo2026() {
+      gerarWorkbookBI(getFilteredRecords("2026"), "BI_Bate_Mapa_Arquivo_2026.xlsx");
     }
 
     window.addEventListener("DOMContentLoaded", function() {
